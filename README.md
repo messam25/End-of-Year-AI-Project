@@ -1,1 +1,64 @@
-# End-of-Year-AI-Project
+# AI Outage Intelligence — Project C
+
+**Smart Caribbean Utilities · Associate of Science in AI End-of-Year Project (2026)**
+
+A Streamlit research prototype that clusters synthetic utility customer outage reports by spatial proximity using **DBSCAN**, compares clustering performance against a **fixed-distance grid baseline**, visualizes incident clusters on an interactive **Folium** map, and ranks incidents into a rule-based **Priority Queue** for control-room operators.
+
+---
+
+## Project Folder Structure & Ownership
+
+| File Path | Owner | Purpose in the System |
+| --- | --- | --- |
+| `requirements.txt` | Messam | Pinned Python dependencies for one-command setup. |
+| `.gitignore` | Messam | Standard Python, venv, and `.env` exclusions. |
+| `README.md` | Messam & Sonya | Project overview, setup instructions, and documented limitations. |
+| `app.py` | Messam & Yasin | Main Streamlit dashboard routing all `src/` modules into the UI. |
+| `data/synthetic_outage_reports.csv` | Javoy | Raw synthetic dataset (84 fictional outage reports + hidden `incident_id` labels). |
+| `data/final_clustered_backup.csv` | Sonya | Saved backup output containing cleaned reports and cluster results. |
+| `docs/data_notes.md` | Team / Javoy | Documented synthetic data assumptions, coordinates, and privacy rules. |
+| `src/__init__.py` | Messam | Marks `src/` as an importable Python package. |
+| `src/generate_synthetic_data.py` | Javoy | Optional synthetic dataset generator script. |
+| `src/data_pipeline.py` | Sherwin | CSV loader/validator and fixed-distance grid baseline grouper. |
+| `src/clustering.py` | Jovaughn (Vidal) | DBSCAN clustering model grouping nearby GPS reports into possible incidents. |
+| `src/map_view.py` | Jovaughn (Vidal) | Folium interactive outage map with color-coded clusters and boundaries. |
+| `src/priority_rules.py` | Messam | Transparent rule-based Priority Queue ranking incidents (HIGH, MEDIUM, REVIEW). |
+| `src/evaluation.py` | Tia | Scoring script comparing DBSCAN vs. Baseline against hidden `incident_id` labels. |
+| `src/ui_metrics.py` | Yasin | Streamlit top KPI cards, Service Zone bar chart, and evaluation scorecard. |
+| `tests/test_scenarios.py` | Sonya | Automated scenario checks and backup CSV generator. |
+
+---
+
+## Local Setup & Run Commands
+
+1. **Create and activate a virtual environment** (recommended: Python 3.10–3.12 for prebuilt wheels matching the pinned versions in `requirements.txt`):
+   ```bash
+   python -m venv .venv
+   # Windows PowerShell:
+   .venv\Scripts\Activate.ps1
+   # macOS/Linux:
+   source .venv/bin/activate
+   ```
+2. **Install required libraries**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Run the automated test & backup generator**:
+   ```bash
+   python tests/test_scenarios.py
+   ```
+4. **Launch the interactive Streamlit dashboard**:
+   ```bash
+   streamlit run app.py
+   ```
+
+---
+
+## Known Limitations & Operational Scope
+
+*(Owner: Sonya — updated with final test metrics once implementation is complete)*
+
+- **Spatial grouping, not root-cause diagnosis:** DBSCAN groups reports solely by spatial proximity (and optional time window); it does **not** diagnose the root physical cause of an electrical outage.
+- **GPS coordinate dependency:** Clustering accuracy depends on accurate customer GPS coordinates; poor or missing location data can merge nearby separate faults or leave reports unclustered (`-1`).
+- **Decision-support only:** The priority queue is a decision-support tool—the human control-room operator always remains in control.
+- **Simulated data disclaimer:** All service zones, reports, and incident labels are fictional and simulated for research prototype demonstration only; results demonstrate software behavior rather than performance on live utility grid data.
