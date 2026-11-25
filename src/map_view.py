@@ -26,10 +26,25 @@ CLUSTER_COLORS = [
     "#4f46e5",
 ]
 NOISE_COLOR = "#64748b"
-# Default map center: Kingston / St. Andrew (used when no reports are loaded yet)
-DEFAULT_CENTER_LAT = 18.0200
-DEFAULT_CENTER_LON = -76.7900
+# Jamaica geographic focus & strict map bounds
+JAMAICA_CENTER_LAT = 18.1096
+JAMAICA_CENTER_LON = -77.2975
+JAMAICA_MIN_LAT = 17.65
+JAMAICA_MAX_LAT = 18.60
+JAMAICA_MIN_LON = -78.45
+JAMAICA_MAX_LON = -76.10
+JAMAICA_DEFAULT_ZOOM = 9
+JAMAICA_MIN_ZOOM = 8
+JAMAICA_MAX_ZOOM = 18
 DEFAULT_TILES = "OpenStreetMap"
+
+SMOOTH_ZOOM_CSS = """
+<style>
+.leaflet-zoom-anim .leaflet-zoom-animated {
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+}
+</style>
+"""
 
 
 def _cluster_color(cluster_label: int) -> str:
@@ -71,17 +86,37 @@ def build_outage_map(df: pd.DataFrame):
         valid_df = valid_df.dropna(subset=["latitude", "longitude"])
 
     if valid_df.empty:
-        center_lat = DEFAULT_CENTER_LAT
-        center_lon = DEFAULT_CENTER_LON
+        center_lat = JAMAICA_CENTER_LAT
+        center_lon = JAMAICA_CENTER_LON
+        zoom_start = JAMAICA_DEFAULT_ZOOM
     else:
         center_lat = float(valid_df["latitude"].mean())
         center_lon = float(valid_df["longitude"].mean())
+        zoom_start = 12
 
     m = folium.Map(
         location=[center_lat, center_lon],
-        zoom_start=12,
+        zoom_start=zoom_start,
         tiles=DEFAULT_TILES,
+        min_lat=JAMAICA_MIN_LAT,
+        max_lat=JAMAICA_MAX_LAT,
+        min_lon=JAMAICA_MIN_LON,
+        max_lon=JAMAICA_MAX_LON,
+        max_bounds=True,
+        minZoom=JAMAICA_MIN_ZOOM,
+        maxZoom=JAMAICA_MAX_ZOOM,
+        maxBoundsViscosity=1.0,
+        zoomSnap=0.25,
+        zoomDelta=0.5,
+        wheelPxPerZoomLevel=120,
+        wheelDebounceTime=20,
+        zoomAnimation=True,
+        fadeAnimation=True,
+        markerZoomAnimation=True,
+        inertia=True,
+        inertiaDeceleration=2000,
     )
+    m.get_root().header.add_child(folium.Element(SMOOTH_ZOOM_CSS))
 
     # 1. Draw translucent shaded boundary circles around each grouped incident first
     #    so individual report markers stay clickable on top.
@@ -170,7 +205,7 @@ def render_outage_map(df: pd.DataFrame) -> None:
 
     if df.empty or df[["latitude", "longitude"]].dropna().empty:
         st.caption(
-            "No outage reports loaded yet — showing base map centered on Kingston / St. Andrew."
+            "No outage reports loaded yet — showing base map focused on Jamaica."
         )
 
     outage_map = build_outage_map(df)
