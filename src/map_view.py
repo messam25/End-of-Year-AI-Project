@@ -35,7 +35,7 @@ JAMAICA_MIN_LON = -78.45
 JAMAICA_MAX_LON = -76.10
 JAMAICA_DEFAULT_ZOOM = 9
 JAMAICA_MIN_ZOOM = 8
-JAMAICA_MAX_ZOOM = 18
+JAMAICA_MAX_ZOOM = 19
 DEFAULT_TILES = "OpenStreetMap"
 
 SMOOTH_ZOOM_CSS = """
@@ -120,6 +120,10 @@ def build_outage_map(df: pd.DataFrame):
 
     # 1. Draw translucent shaded boundary circles around each grouped incident first
     #    so individual report markers stay clickable on top.
+    cluster_bounds_by_id = {}
+    circle_to_cluster = {}
+    marker_to_cluster = {}
+
     if "cluster_label" in valid_df.columns:
         clustered_rows = valid_df[valid_df["cluster_label"] != -1]
         for cluster_id, group_df in clustered_rows.groupby("cluster_label"):
@@ -140,7 +144,7 @@ def build_outage_map(df: pd.DataFrame):
                 else 0
             )
 
-            folium.Circle(
+            circle = folium.Circle(
                 location=[c_lat, c_lon],
                 radius=radius_m,
                 color=color,
@@ -150,9 +154,15 @@ def build_outage_map(df: pd.DataFrame):
                 fill_opacity=0.18,
                 tooltip=(
                     f"{incident_name} — {len(group_df)} reports, "
-                    f"{total_customers} est. customers affected"
+                    f"{total_customers} est. customers affected (Click to zoom in)"
                 ),
-            ).add_to(m)
+            )
+            circle.add_to(m)
+            cluster_bounds_by_id[cluster_int] = [
+                [float(group_df["latitude"].min()), float(group_df["longitude"].min())],
+                [float(group_df["latitude"].max()), float(group_df["longitude"].max())],
+            ]
+            circle_to_cluster[circle.get_name()] = cluster_int
 
     # 2. Plot each individual outage report as a color-coded CircleMarker with popup.
     for _, row in valid_df.iterrows():
@@ -177,7 +187,7 @@ def build_outage_map(df: pd.DataFrame):
             f"</div>"
         )
 
-        folium.CircleMarker(
+        marker = folium.CircleMarker(
             location=[float(row["latitude"]), float(row["longitude"])],
             radius=7,
             color=color,
@@ -187,7 +197,103 @@ def build_outage_map(df: pd.DataFrame):
             fill_opacity=0.85,
             popup=folium.Popup(popup_html, max_width=280),
             tooltip=incident_name,
-        ).add_to(m)
+        )
+        marker.add_to(m)
+        marker_to_cluster[marker.get_name()] = cluster_label
+
+    # 3. Attach smooth click-to-zoom handlers AFTER all Folium layers are created
+    #    (window 'load' guarantees all circle_* and circle_marker_* variables exist).
+    map_var = m.get_name()
+    circle_bindings_js = "\n".join(
+        f"        bindIncidentCircle(typeof {c_var} !== 'undefined' ? {c_var} : null, {cid});"
+        for c_var, cid in circle_to_cluster.items()
+    )
+    marker_bindings_js = "\n".join(
+        f"        bindReportMarker(typeof {m_var} !== 'undefined' ? {m_var} : null, {cid});"
+        for m_var, cid in marker_to_cluster.items()
+    )
+
+    click_zoom_js = f"""
+    window.addEventListener('load', function() {{
+        var mapObj = {map_var};
+        if (!mapObj) return;
+
+        var clusterBounds = {cluster_bounds_by_id};
+
+        function zoomToIncident(clusterId) {{
+            var rawBounds = clusterBounds[clusterId];
+            if (!rawBounds) return;
+            var ptsBounds = L.latLngBounds(rawBounds);
+            mapObj.closePopup();
+            mapObj.flyToBounds(ptsBounds, {{
+                padding: [55, 55],
+                maxZoom: 17.5,
+                duration: 0.9,
+                easeLinearity: 0.25
+            }});
+        }}
+
+        function bindIncidentCircle(circleLayer, clusterId) {{
+            if (!circleLayer) return;
+            circleLayer.on('click', function(e) {{
+                L.DomEvent.stopPropagation(e);
+                zoomToIncident(clusterId);
+            }});
+        }}
+
+        function bindReportMarker(markerLayer, clusterId) {{
+            if (!markerLayer) return;
+            markerLayer.on('click', function() {{
+                if (clusterId !== -1 && mapObj.getZoom() < 15.5) {{
+                    // Zoomed out: fly cleanly into the incident's full circle
+                    // so every individual dot inside it is clearly visible.
+                    setTimeout(function() {{
+                        markerLayer.closePopup();
+                        zoomToIncident(clusterId);
+                    }}, 0);
+                }} else if (clusterId === -1 && mapObj.getZoom() < 15.0) {{
+                    mapObj.flyTo(markerLayer.getLatLng(), 16, {{
+                        duration: 0.85,
+                        easeLinearity: 0.25
+                    }});
+                }}
+            }});
+        }}
+
+{circle_bindings_js}
+{marker_bindings_js}
+
+        var ResetControl = L.Control.extend({{
+            options: {{ position: 'topright' }},
+            onAdd: function() {{
+                var btn = L.DomUtil.create('button', 'leaflet-bar');
+                btn.type = 'button';
+                btn.innerHTML = 'Reset View';
+                btn.title = 'Smoothly zoom back out to overview';
+                btn.style.background = '#ffffff';
+                btn.style.color = '#0f172a';
+                btn.style.border = '2px solid rgba(15, 23, 42, 0.2)';
+                btn.style.borderRadius = '6px';
+                btn.style.padding = '5px 10px';
+                btn.style.fontSize = '12px';
+                btn.style.fontWeight = '600';
+                btn.style.cursor = 'pointer';
+                btn.style.boxShadow = '0 1px 4px rgba(0,0,0,0.18)';
+                L.DomEvent.disableClickPropagation(btn);
+                L.DomEvent.on(btn, 'click', function() {{
+                    mapObj.closePopup();
+                    mapObj.flyTo([{center_lat}, {center_lon}], {zoom_start}, {{
+                        duration: 0.9,
+                        easeLinearity: 0.25
+                    }});
+                }});
+                return btn;
+            }}
+        }});
+        mapObj.addControl(new ResetControl());
+    }});
+    """
+    m.get_root().script.add_child(folium.Element(click_zoom_js))
 
     return m
 

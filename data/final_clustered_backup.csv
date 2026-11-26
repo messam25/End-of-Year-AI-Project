@@ -1,1 +1,85 @@
 report_id,timestamp,latitude,longitude,service_zone,description,customers_affected,incident_id,baseline_label,cluster_label,possible_incident_name
+REP_001,2026-11-17 09:11:34,18.013872,-76.79249,Synthetic Zone A,Complete loss of power on main avenue,18,INC_01,0,0,Possible Incident #1
+REP_002,2026-11-17 09:12:15,17.9825,-76.834,Synthetic Zone B,Single house breaker or meter issue,1,NOISE,-1,-1,Unclustered / Isolated
+REP_003,2026-11-17 09:12:39,18.013094,-76.792479,Synthetic Zone A,Lights flickered twice then went completely dead,21,INC_01,0,0,Possible Incident #1
+REP_004,2026-11-17 09:13:58,18.011868,-76.793261,Synthetic Zone A,Transformer spark near critical hospital,27,INC_01,1,0,Possible Incident #1
+REP_005,2026-11-17 09:14:10,18.012905,-76.791898,Synthetic Zone A,No electricity here,29,INC_01,0,0,Possible Incident #1
+REP_006,2026-11-17 09:14:30,18.012077,-76.792468,Synthetic Zone A,Power is out on my street,38,INC_01,0,0,Possible Incident #1
+REP_007,2026-11-17 09:14:41,18.012918,-76.793425,Synthetic Zone A,Power is out on my street,22,INC_01,1,0,Possible Incident #1
+REP_008,2026-11-17 09:16:13,18.011834,-76.791593,Synthetic Zone A,No electricity here,26,INC_01,0,0,Possible Incident #1
+REP_009,2026-11-17 09:16:27,18.012378,-76.793126,Synthetic Zone A,Transformer spark near critical hospital,32,INC_01,1,0,Possible Incident #1
+REP_010,2026-11-17 09:16:54,18.027473,-76.780195,Synthetic Zone A,The line is down across road,17,INC_02,2,1,Possible Incident #2
+REP_011,2026-11-17 09:17:10,18.02698,-76.780459,Synthetic Zone A,Downed power line blocking traffic,22,INC_02,2,1,Possible Incident #2
+REP_012,2026-11-17 09:17:12,18.013677,-76.793239,Synthetic Zone A,No electricity here,16,INC_01,1,0,Possible Incident #1
+REP_013,2026-11-17 09:18:37,18.011089,-76.792844,Synthetic Zone A,Sudden blackout across the block,34,INC_01,1,0,Possible Incident #1
+REP_014,2026-11-17 09:18:44,18.027981,-76.780233,Synthetic Zone A,Lights went off nearby,30,INC_02,2,1,Possible Incident #2
+REP_015,2026-11-17 09:20:01,18.00636,-76.763733,Synthetic Zone B,No power at the intersection shops,31,INC_03,3,2,Possible Incident #3
+REP_016,2026-11-17 09:20:03,18.012635,-76.792839,Synthetic Zone A,Hospital backup generator kicked in after outage,23,INC_01,1,0,Possible Incident #1
+REP_017,2026-11-17 09:20:43,18.004244,-76.766308,Synthetic Zone B,AC and lights went out suddenly,29,INC_03,3,2,Possible Incident #3
+REP_018,2026-11-17 09:20:55,18.012138,-76.790531,Synthetic Zone A,Sudden blackout across the block,36,INC_01,0,0,Possible Incident #1
+REP_019,2026-11-17 09:21:04,18.003677,-76.766298,Synthetic Zone B,Feeder trip reported by neighbors,14,INC_03,3,2,Possible Incident #3
+REP_020,2026-11-17 09:21:05,18.01108,-76.792903,Synthetic Zone A,Loud pop from pole and power went out,37,INC_01,1,0,Possible Incident #1
+REP_021,2026-11-17 09:21:17,18.011577,-76.793291,Synthetic Zone A,Sudden blackout across the block,39,INC_01,1,0,Possible Incident #1
+REP_022,2026-11-17 09:21:32,18.01167,-76.791291,Synthetic Zone A,Transformer spark near critical hospital,38,INC_01,0,0,Possible Incident #1
+REP_023,2026-11-17 09:21:58,18.012066,-76.791489,Synthetic Zone A,Transformer spark near critical hospital,34,INC_01,0,0,Possible Incident #1
+REP_024,2026-11-17 09:22:25,18.00419,-76.765839,Synthetic Zone B,Zero electricity on the avenue,32,INC_03,3,2,Possible Incident #3
+REP_025,2026-11-17 09:22:29,18.029193,-76.781302,Synthetic Zone A,Lights went off nearby,26,INC_02,2,1,Possible Incident #2
+REP_026,2026-11-17 09:22:41,18.004223,-76.764798,Synthetic Zone B,AC and lights went out suddenly,14,INC_03,3,2,Possible Incident #3
+REP_027,2026-11-17 09:23:25,18.027877,-76.781705,Synthetic Zone A,No power in our apartment building,33,INC_02,2,1,Possible Incident #2
+REP_028,2026-11-17 09:23:34,18.028288,-76.781096,Synthetic Zone A,No power in our apartment building,10,INC_02,2,1,Possible Incident #2
+REP_029,2026-11-17 09:23:45,18.013428,-76.793481,Synthetic Zone A,Complete loss of power on main avenue,20,INC_01,1,0,Possible Incident #1
+REP_030,2026-11-17 09:23:59,18.02651,-76.780334,Synthetic Zone A,No power in our apartment building,34,INC_02,2,1,Possible Incident #2
+REP_031,2026-11-17 09:24:42,18.01188,-76.791614,Synthetic Zone A,Hospital backup generator kicked in after outage,33,INC_01,0,0,Possible Incident #1
+REP_032,2026-11-17 09:25:11,18.027036,-76.779762,Synthetic Zone A,Streetlights and homes dark in this area,26,INC_02,2,1,Possible Incident #2
+REP_033,2026-11-17 09:25:30,18.005327,-76.766041,Synthetic Zone B,Entire plaza lost electricity,29,INC_03,3,2,Possible Incident #3
+REP_034,2026-11-17 09:27:13,18.005083,-76.76468,Synthetic Zone B,AC and lights went out suddenly,36,INC_03,3,2,Possible Incident #3
+REP_035,2026-11-17 09:27:40,18.0575,-76.745,Synthetic Zone C,Flickering lights at isolated property,2,NOISE,-1,-1,Unclustered / Isolated
+REP_036,2026-11-17 09:28:10,18.006456,-76.76408,Synthetic Zone B,Power outage affecting whole commercial strip,13,INC_03,3,2,Possible Incident #3
+REP_037,2026-11-17 09:28:30,18.027444,-76.780534,Synthetic Zone A,Downed power line blocking traffic,30,INC_02,2,1,Possible Incident #2
+REP_038,2026-11-17 09:28:41,18.028965,-76.780085,Synthetic Zone A,Lights went off nearby,18,INC_02,2,1,Possible Incident #2
+REP_039,2026-11-17 09:29:50,18.028423,-76.782165,Synthetic Zone A,Lights went off nearby,24,INC_02,2,1,Possible Incident #2
+REP_040,2026-11-17 09:30:38,18.00569,-76.765897,Synthetic Zone B,Power outage affecting whole commercial strip,33,INC_03,3,2,Possible Incident #3
+REP_041,2026-11-17 09:31:42,17.990683,-76.788559,Synthetic Zone B,Power cut off across multiple homes,23,INC_04,4,3,Possible Incident #4
+REP_042,2026-11-17 09:31:59,17.99107,-76.788847,Synthetic Zone B,Power cut off across multiple homes,25,INC_04,4,3,Possible Incident #4
+REP_043,2026-11-17 09:32:23,18.004472,-76.766442,Synthetic Zone B,Feeder trip reported by neighbors,40,INC_03,3,2,Possible Incident #3
+REP_044,2026-11-17 09:32:34,17.99105,-76.788112,Synthetic Zone B,Power cut off across multiple homes,22,INC_04,4,3,Possible Incident #4
+REP_045,2026-11-17 09:33:11,17.993498,-76.786992,Synthetic Zone B,Residential lane completely out of power,13,INC_04,5,3,Possible Incident #4
+REP_046,2026-11-17 09:33:19,18.028541,-76.782156,Synthetic Zone A,Tree branch snapped overhead wire,34,INC_02,2,1,Possible Incident #2
+REP_047,2026-11-17 09:33:20,17.992924,-76.786932,Synthetic Zone B,Substation hum stopped and power died,28,INC_04,5,3,Possible Incident #4
+REP_048,2026-11-17 09:33:21,17.991901,-76.787313,Synthetic Zone B,Residential lane completely out of power,9,INC_04,4,3,Possible Incident #4
+REP_049,2026-11-17 09:33:43,17.991708,-76.788482,Synthetic Zone B,Outage started a few minutes ago,15,INC_04,4,3,Possible Incident #4
+REP_050,2026-11-17 09:33:53,18.004229,-76.765081,Synthetic Zone B,No power at the intersection shops,15,INC_03,3,2,Possible Incident #3
+REP_051,2026-11-17 09:34:21,18.026699,-76.779761,Synthetic Zone A,Tree branch snapped overhead wire,32,INC_02,2,1,Possible Incident #2
+REP_052,2026-11-17 09:34:47,17.991075,-76.787891,Synthetic Zone B,No electricity in our housing scheme,21,INC_04,4,3,Possible Incident #4
+REP_053,2026-11-17 09:34:57,18.028184,-76.781712,Synthetic Zone A,Streetlights and homes dark in this area,23,INC_02,2,1,Possible Incident #2
+REP_054,2026-11-17 09:36:34,18.005042,-76.765665,Synthetic Zone B,No power at the intersection shops,29,INC_03,3,2,Possible Incident #3
+REP_055,2026-11-17 09:37:39,18.00545,-76.765186,Synthetic Zone B,Power outage affecting whole commercial strip,15,INC_03,3,2,Possible Incident #3
+REP_056,2026-11-17 09:38:10,18.005696,-76.764052,Synthetic Zone B,Zero electricity on the avenue,36,INC_03,3,2,Possible Incident #3
+REP_057,2026-11-17 09:38:45,18.003877,-76.764521,Synthetic Zone B,No power at the intersection shops,20,INC_03,3,2,Possible Incident #3
+REP_058,2026-11-17 09:39:03,17.991637,-76.786544,Synthetic Zone B,No electricity in our housing scheme,17,INC_04,4,3,Possible Incident #4
+REP_059,2026-11-17 09:39:29,18.003897,-76.763693,Synthetic Zone B,AC and lights went out suddenly,27,INC_03,3,2,Possible Incident #3
+REP_060,2026-11-17 09:40:19,18.042287,-76.810693,Synthetic Zone C,No electricity in upper residential area,28,INC_05,6,4,Possible Incident #5
+REP_061,2026-11-17 09:42:20,18.039897,-76.812453,Synthetic Zone C,Transformer fuse blew on the corner,21,INC_05,6,4,Possible Incident #5
+REP_062,2026-11-17 09:43:41,17.991719,-76.788056,Synthetic Zone B,Substation hum stopped and power died,13,INC_04,4,3,Possible Incident #4
+REP_063,2026-11-17 09:44:27,17.990791,-76.788207,Synthetic Zone B,Substation hum stopped and power died,21,INC_04,4,3,Possible Incident #4
+REP_064,2026-11-17 09:45:22,18.041009,-76.810942,Synthetic Zone C,Hillside road has no power,11,INC_05,6,4,Possible Incident #5
+REP_065,2026-11-17 09:46:20,18.042382,-76.81326,Synthetic Zone C,Transformer fuse blew on the corner,12,INC_05,6,4,Possible Incident #5
+REP_066,2026-11-17 09:47:16,18.042488,-76.81328,Synthetic Zone C,Whole cul-de-sac lost power,18,INC_05,6,4,Possible Incident #5
+REP_067,2026-11-17 09:48:01,18.041285,-76.811474,Synthetic Zone C,Power went out during morning work,22,INC_05,6,4,Possible Incident #5
+REP_068,2026-11-17 09:48:05,18.0195,-76.829,Synthetic Zone A,Partial phase loss at single residence,2,NOISE,-1,-1,Unclustered / Isolated
+REP_069,2026-11-17 09:48:24,18.03986,-76.810829,Synthetic Zone C,No electricity in upper residential area,28,INC_05,6,4,Possible Incident #5
+REP_070,2026-11-17 09:48:32,18.052504,-76.797836,Synthetic Zone C,No electricity on the north ridge,14,INC_06,-1,5,Possible Incident #6
+REP_071,2026-11-17 09:48:54,18.041196,-76.812551,Synthetic Zone C,Transformer fuse blew on the corner,20,INC_05,6,4,Possible Incident #5
+REP_072,2026-11-17 09:48:58,17.991769,-76.786628,Synthetic Zone B,No electricity in our housing scheme,12,INC_04,4,3,Possible Incident #4
+REP_073,2026-11-17 09:50:14,18.040216,-76.812313,Synthetic Zone C,No electricity in upper residential area,20,INC_05,6,4,Possible Incident #5
+REP_074,2026-11-17 09:53:10,17.985,-76.748,Synthetic Zone B,Brief voltage drop on corner shop,3,NOISE,-1,-1,Unclustered / Isolated
+REP_075,2026-11-17 09:53:56,18.051501,-76.799108,Synthetic Zone C,Overhead cable sparking and power lost,24,INC_06,7,5,Possible Incident #6
+REP_076,2026-11-17 09:54:18,18.041284,-76.811642,Synthetic Zone C,Whole cul-de-sac lost power,28,INC_05,6,4,Possible Incident #5
+REP_077,2026-11-17 09:54:26,18.050777,-76.798229,Synthetic Zone C,Power out near the community clinic,10,INC_06,7,5,Possible Incident #6
+REP_078,2026-11-17 09:56:42,18.051317,-76.797686,Synthetic Zone C,Overhead cable sparking and power lost,31,INC_06,7,5,Possible Incident #6
+REP_079,2026-11-17 10:01:40,18.052403,-76.798708,Synthetic Zone C,No electricity on the north ridge,11,INC_06,7,5,Possible Incident #6
+REP_080,2026-11-17 10:03:03,18.051408,-76.796548,Synthetic Zone C,Overhead cable sparking and power lost,10,INC_06,7,5,Possible Incident #6
+REP_081,2026-11-17 10:03:32,18.051355,-76.798185,Synthetic Zone C,Power out near the community clinic,32,INC_06,7,5,Possible Incident #6
+REP_082,2026-11-17 10:03:53,18.051293,-76.796831,Synthetic Zone C,Sudden outage affecting local businesses,14,INC_06,7,5,Possible Incident #6
+REP_083,2026-11-17 10:04:20,18.049,-76.836,Synthetic Zone C,Unexplained individual meter outage,1,NOISE,-1,-1,Unclustered / Isolated
+REP_084,2026-11-17 10:09:50,18.034,-76.751,Synthetic Zone A,Isolated service drop disconnect,1,NOISE,-1,-1,Unclustered / Isolated

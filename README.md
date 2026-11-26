@@ -54,9 +54,23 @@ A Streamlit research prototype that clusters synthetic utility customer outage r
 
 ---
 
-## Known Limitations & Operational Scope
+## Evaluation Results (84 Synthetic Reports)
 
-*(Owner: Sonya — updated with final test metrics once implementation is complete)*
+Measured by `python tests/test_scenarios.py` against hidden ground-truth `incident_id` labels (`incident_id` is never passed to DBSCAN):
+
+| Method | Cluster Agreement (%) | Adjusted Rand Index (ARI) | V-Measure |
+| --- | --- | --- | --- |
+| **DBSCAN (`eps_km=0.8`, `min_samples=3`)** | **100.0%** | **1.000** | **1.000** |
+| **Fixed-Distance Grid Baseline (`0.015°`)** | **85.7%** | **0.859** | **0.929** |
+| **DBSCAN Improvement** | **+14.3%** | **+0.141** | **+0.071** |
+
+- **Scenario 1 (Normal Storm Load):** Detected all **6** possible incidents and correctly left all **6/6** isolated `NOISE` reports unclustered (`-1`).
+- **Scenario 2 (Over-Tight Radius, `eps_km=0.1`):** `20/84` reports fell into unclustered noise (`-1`), illustrating sensitivity to overly narrow spatial radii.
+- **Scenario 3 (Backup Fallback):** Verified 84-row clustered output saved to `data/final_clustered_backup.csv`.
+
+---
+
+## Known Limitations & Operational Scope
 
 - **Spatial grouping, not root-cause diagnosis:** DBSCAN groups reports solely by spatial proximity (and optional time window); it does **not** diagnose the root physical cause of an electrical outage.
 - **GPS coordinate dependency:** Clustering accuracy depends on accurate customer GPS coordinates; poor or missing location data can merge nearby separate faults or leave reports unclustered (`-1`).

@@ -62,7 +62,7 @@ def main() -> None:
     if raw_df.empty:
         st.info(
             "Dataset currently has headers only. Populate "
-            "`data/synthetic_outage_reports.csv` (Javoy) to view live clusters."
+            "`data/synthetic_outage_reports.csv` to view live clusters."
         )
 
     # 3. Filter data by selected service zone
@@ -89,10 +89,47 @@ def main() -> None:
         st.subheader("Incident Priority Queue")
         if priority_df.empty:
             st.info(
-                "Priority queue is wired and ready. Grouped incidents will appear "
-                "here once data is populated and clustering/priority rules run."
+                "No grouped incidents detected for the current filter and DBSCAN settings."
             )
-        st.dataframe(priority_df, use_container_width=True)
+        else:
+            display_queue = priority_df[
+                [
+                    "priority_level",
+                    "possible_incident_name",
+                    "service_zone",
+                    "report_count",
+                    "customers_affected",
+                    "has_critical_keyword",
+                ]
+            ].rename(
+                columns={
+                    "priority_level": "Priority",
+                    "possible_incident_name": "Possible Incident",
+                    "service_zone": "Zone",
+                    "report_count": "Reports",
+                    "customers_affected": "Est. Customers",
+                    "has_critical_keyword": "Critical Flag",
+                }
+            )
+            st.dataframe(display_queue, hide_index=True)
+
+        # Surface unclustered noise reports separately for operator review.
+        isolated_df = clustered_df[clustered_df["cluster_label"] == -1]
+        if not isolated_df.empty:
+            with st.expander(f"Isolated Reports for Review ({len(isolated_df)})"):
+                st.dataframe(
+                    isolated_df[
+                        ["report_id", "service_zone", "description", "customers_affected"]
+                    ].rename(
+                        columns={
+                            "report_id": "Report ID",
+                            "service_zone": "Zone",
+                            "description": "Description",
+                            "customers_affected": "Est. Customers",
+                        }
+                    ),
+                    hide_index=True,
+                )
 
     col_chart, col_eval = st.columns(2)
     with col_chart:
