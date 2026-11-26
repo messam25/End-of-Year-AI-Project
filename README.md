@@ -54,19 +54,34 @@ A Streamlit research prototype that clusters synthetic utility customer outage r
 
 ---
 
-## Evaluation Results (84 Synthetic Reports)
+## Evaluation Results
 
 Measured by `python tests/test_scenarios.py` against hidden ground-truth `incident_id` labels (`incident_id` is never passed to DBSCAN):
 
+### Normal Storm Load (84 Synthetic Reports)
 | Method | Cluster Agreement (%) | Adjusted Rand Index (ARI) | V-Measure |
 | --- | --- | --- | --- |
-| **DBSCAN (`eps_km=0.8`, `min_samples=3`)** | **100.0%** | **1.000** | **1.000** |
+| **DBSCAN (Haversine, `eps_km=0.8`, `min_samples=3`)** | **100.0%** | **1.000** | **1.000** |
 | **Fixed-Distance Grid Baseline (`0.015°`)** | **85.7%** | **0.859** | **0.929** |
 | **DBSCAN Improvement** | **+14.3%** | **+0.141** | **+0.071** |
 
-- **Scenario 1 (Normal Storm Load):** Detected all **6** possible incidents and correctly left all **6/6** isolated `NOISE` reports unclustered (`-1`).
-- **Scenario 2 (Over-Tight Radius, `eps_km=0.1`):** `20/84` reports fell into unclustered noise (`-1`), illustrating sensitivity to overly narrow spatial radii.
-- **Scenario 3 (Backup Fallback):** Verified 84-row clustered output saved to `data/final_clustered_backup.csv`.
+### Noisy / Overlapping Storm Stress Test (98 Reports, 30-Min Time Window)
+- **DBSCAN (Haversine + Time Window):** **98.0%** (`96/98` correct, `2` drifted GPS edge reports missed as noise, `0` merged/split) vs. **Fixed-Distance Baseline:** **83.7%** (**+14.3%** improvement).
+- **Time-Window Separation:** Spatial-only clustering produces **8** clusters (merging a delayed repeat outage 90 min later into Incident #1); enabling the **30-minute time window** separates it cleanly into **9** clusters across all 3 priority tiers (`HIGH`, `MEDIUM`, `REVIEW`).
+
+### Additional Automated Checks
+- **Scenario 2 (Over-Tight Radius, `eps_km=0.1`):** `18/84` reports fall into unclustered noise (`-1`).
+- **Scenario 3 (Backup Fallback CSV):** Verified 84-row clustered output saved to `data/final_clustered_backup.csv`.
+- **Scenario 5 (Offline Backup Fallback):** Verified automatic fallback to `data/final_clustered_backup.csv` when primary CSV is unavailable.
+
+---
+
+## Key Dashboard Features
+- **Haversine Great-Circle DBSCAN + Optional Time Window:** Accurate kilometer-based clustering with an interactive sidebar time-window filter (`10–120 min`).
+- **Live Report Simulator:** One-click *"Simulate New Storm Cluster (+4 Reports)"* button and custom single-report form to demonstrate new incidents forming live on stage.
+- **Explainable Color-Coded Priority Queue:** Ranks incidents into `HIGH`, `MEDIUM`, and `REVIEW` with a transparent `Priority Reason` column and an expandable `Isolated Reports for Review` section.
+- **Interactive Jamaica Map:** Strictly bounded to Jamaica with smooth fractional zoom, click-to-zoom into incident dots, a `Jump to Incident on Map` selector, `Reset View` button, and a built-in Map Legend.
+- **Offline Backup Mode:** Sidebar toggle + automatic fallback to `data/final_clustered_backup.csv` for reliable live demos.
 
 ---
 

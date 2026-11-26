@@ -4,13 +4,15 @@ import pandas as pd
 import streamlit as st
 
 
-def render_top_kpis(df: pd.DataFrame) -> None:
+def render_top_kpis(df: pd.DataFrame, live_added_count: int = 0) -> None:
     """Display top summary KPI metric cards across 3 columns."""
     total_reports = len(df)
     if not df.empty and "cluster_label" in df.columns:
         possible_incidents = len([c for c in df["cluster_label"].unique() if c != -1])
+        isolated_reports = int((df["cluster_label"] == -1).sum())
     else:
         possible_incidents = 0
+        isolated_reports = 0
     service_zones = (
         df["service_zone"].nunique()
         if not df.empty and "service_zone" in df.columns
@@ -18,8 +20,17 @@ def render_top_kpis(df: pd.DataFrame) -> None:
     )
 
     col1, col2, col3 = st.columns(3)
-    col1.metric(label="TOTAL REPORTS", value=total_reports)
-    col2.metric(label="POSSIBLE INCIDENTS (DBSCAN)", value=possible_incidents)
+    col1.metric(
+        label="TOTAL REPORTS",
+        value=total_reports,
+        delta=f"+{live_added_count} live simulated" if live_added_count > 0 else None,
+    )
+    col2.metric(
+        label="POSSIBLE INCIDENTS (DBSCAN)",
+        value=possible_incidents,
+        delta=f"{isolated_reports} isolated",
+        delta_color="off",
+    )
     col3.metric(label="SERVICE ZONES", value=service_zones)
 
 
@@ -39,7 +50,7 @@ def render_zone_chart(df: pd.DataFrame) -> None:
 
 
 def render_evaluation_card(eval_results: dict) -> None:
-    """Display side-by-side DBSCAN vs. Fixed-Distance Baseline comparison cards."""
+    """Display side-by-side DBSCAN vs. Fixed-Distance Baseline comparison cards & error breakdown."""
     st.subheader("AI vs. Baseline Evaluation")
     dbscan_pct = eval_results.get("dbscan_agreement_pct", 0.0)
     baseline_pct = eval_results.get("baseline_agreement_pct", 0.0)
@@ -63,6 +74,29 @@ def render_evaluation_card(eval_results: dict) -> None:
             f"V-Measure: DBSCAN **{eval_results['dbscan_v_measure']:.3f}** "
             f"vs. Baseline **{eval_results['baseline_v_measure']:.3f}**"
         )
+
+    db_b = eval_results.get("dbscan_breakdown")
+    bl_b = eval_results.get("baseline_breakdown")
+    if db_b and bl_b and db_b.get("total_reports", 0) > 0:
+        breakdown_df = pd.DataFrame(
+            [
+                {
+                    "Model": "DBSCAN (Haversine)",
+                    "Correct": f"{db_b['correct_reports']}/{db_b['total_reports']}",
+                    "Missed as Noise": db_b["missed_as_noise"],
+                    "Split / Merged": db_b["split_or_merged"],
+                    "Noise False Alarms": db_b["false_alarm_noise"],
+                },
+                {
+                    "Model": "Fixed-Grid Baseline",
+                    "Correct": f"{bl_b['correct_reports']}/{bl_b['total_reports']}",
+                    "Missed as Noise": bl_b["missed_as_noise"],
+                    "Split / Merged": bl_b["split_or_merged"],
+                    "Noise False Alarms": bl_b["false_alarm_noise"],
+                },
+            ]
+        )
+        st.dataframe(breakdown_df, hide_index=True)
 
     st.caption(
         "Measured against ground-truth incident_id labels "

@@ -1,6 +1,7 @@
-"""Interactive Folium Outage Map Module (Owner: Jovaughn / Vidal)."""
+"""Interactive Folium Outage Map Module with Jamaica Focus, Legend & Click-to-Zoom (Owner: Jovaughn / Vidal)."""
 
 import html
+import json
 import math
 
 import pandas as pd
@@ -69,8 +70,17 @@ def _estimate_cluster_radius_meters(
     return max(250.0, max_dist_m + 150.0)
 
 
-def build_outage_map(df: pd.DataFrame):
-    """Build and return a Folium Map plotting outage clusters and isolated reports."""
+def build_outage_map(df: pd.DataFrame, focus_incident: str | None = None):
+    """Build and return a Folium Map plotting outage clusters and isolated reports.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Clustered outage reports DataFrame.
+    focus_incident : str | None
+        Optional ``possible_incident_name`` (e.g. ``"Possible Incident #1"``)
+        to smoothly zoom into on map load.
+    """
     if folium is None:
         raise ImportError(
             "folium is required for the interactive outage map. "
@@ -121,6 +131,7 @@ def build_outage_map(df: pd.DataFrame):
     # 1. Draw translucent shaded boundary circles around each grouped incident first
     #    so individual report markers stay clickable on top.
     cluster_bounds_by_id = {}
+    name_to_cluster_id = {}
     circle_to_cluster = {}
     marker_to_cluster = {}
 
@@ -162,6 +173,7 @@ def build_outage_map(df: pd.DataFrame):
                 [float(group_df["latitude"].min()), float(group_df["longitude"].min())],
                 [float(group_df["latitude"].max()), float(group_df["longitude"].max())],
             ]
+            name_to_cluster_id[incident_name] = cluster_int
             circle_to_cluster[circle.get_name()] = cluster_int
 
     # 2. Plot each individual outage report as a color-coded CircleMarker with popup.
@@ -201,9 +213,16 @@ def build_outage_map(df: pd.DataFrame):
         marker.add_to(m)
         marker_to_cluster[marker.get_name()] = cluster_label
 
-    # 3. Attach smooth click-to-zoom handlers AFTER all Folium layers are created
-    #    (window 'load' guarantees all circle_* and circle_marker_* variables exist).
+    # 3. Attach smooth click-to-zoom handlers, Reset View control, Map Legend,
+    #    and optional initial fly-to focus AFTER all Folium layers are created.
     map_var = m.get_name()
+    focus_cluster_id = (
+        name_to_cluster_id.get(focus_incident)
+        if focus_incident and focus_incident in name_to_cluster_id
+        else None
+    )
+    focus_cluster_js = json.dumps(focus_cluster_id)
+
     circle_bindings_js = "\n".join(
         f"        bindIncidentCircle(typeof {c_var} !== 'undefined' ? {c_var} : null, {cid});"
         for c_var, cid in circle_to_cluster.items()
@@ -218,10 +237,11 @@ def build_outage_map(df: pd.DataFrame):
         var mapObj = {map_var};
         if (!mapObj) return;
 
-        var clusterBounds = {cluster_bounds_by_id};
+        var clusterBounds = {json.dumps(cluster_bounds_by_id)};
+        var focusClusterId = {focus_cluster_js};
 
         function zoomToIncident(clusterId) {{
-            var rawBounds = clusterBounds[clusterId];
+            var rawBounds = clusterBounds[String(clusterId)];
             if (!rawBounds) return;
             var ptsBounds = L.latLngBounds(rawBounds);
             mapObj.closePopup();
@@ -245,8 +265,6 @@ def build_outage_map(df: pd.DataFrame):
             if (!markerLayer) return;
             markerLayer.on('click', function() {{
                 if (clusterId !== -1 && mapObj.getZoom() < 15.5) {{
-                    // Zoomed out: fly cleanly into the incident's full circle
-                    // so every individual dot inside it is clearly visible.
                     setTimeout(function() {{
                         markerLayer.closePopup();
                         zoomToIncident(clusterId);
@@ -291,6 +309,35 @@ def build_outage_map(df: pd.DataFrame):
             }}
         }});
         mapObj.addControl(new ResetControl());
+
+        var LegendControl = L.Control.extend({{
+            options: {{ position: 'bottomleft' }},
+            onAdd: function() {{
+                var div = L.DomUtil.create('div', 'leaflet-bar');
+                div.style.background = 'rgba(255, 255, 255, 0.94)';
+                div.style.padding = '8px 10px';
+                div.style.borderRadius = '6px';
+                div.style.fontFamily = 'sans-serif';
+                div.style.fontSize = '11.5px';
+                div.style.lineHeight = '1.5';
+                div.style.color = '#0f172a';
+                div.style.boxShadow = '0 1px 4px rgba(0,0,0,0.18)';
+                div.innerHTML =
+                    "<div style='font-weight:700; margin-bottom:4px;'>Map Legend</div>" +
+                    "<div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#e11d48;margin-right:6px;'></span>Clustered Report (Click to zoom)</div>" +
+                    "<div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(37,99,235,0.22);border:1.5px solid #2563eb;margin-right:6px;'></span>Possible Incident Boundary</div>" +
+                    "<div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;margin-right:6px;'></span>Isolated / Unclustered Report</div>";
+                L.DomEvent.disableClickPropagation(div);
+                return div;
+            }}
+        }});
+        mapObj.addControl(new LegendControl());
+
+        if (focusClusterId !== null) {{
+            setTimeout(function() {{
+                zoomToIncident(focusClusterId);
+            }}, 180);
+        }}
     }});
     """
     m.get_root().script.add_child(folium.Element(click_zoom_js))
@@ -298,7 +345,7 @@ def build_outage_map(df: pd.DataFrame):
     return m
 
 
-def render_outage_map(df: pd.DataFrame) -> None:
+def render_outage_map(df: pd.DataFrame, focus_incident: str | None = None) -> None:
     """Render the interactive Folium outage map inside Streamlit."""
     st.subheader("Interactive Outage Incident Map")
 
@@ -314,7 +361,7 @@ def render_outage_map(df: pd.DataFrame) -> None:
             "No outage reports loaded yet — showing base map focused on Jamaica."
         )
 
-    outage_map = build_outage_map(df)
+    outage_map = build_outage_map(df, focus_incident=focus_incident)
     folium_major = int(getattr(folium, "__version__", "0").split(".")[0])
     if folium_major >= 1 or st_folium is None:
         # Folium 1.0+ changed internal script hooks that streamlit-folium 0.28
