@@ -17,6 +17,10 @@ A Streamlit research prototype that clusters synthetic utility customer outage r
 | `data/synthetic_outage_reports.csv` | Javoy | Raw synthetic dataset (84 fictional outage reports + hidden `incident_id` labels). |
 | `data/final_clustered_backup.csv` | Sonya | Saved backup output containing cleaned reports and cluster results. |
 | `docs/data_notes.md` | Team / Javoy | Documented synthetic data assumptions, coordinates, and privacy rules. |
+| `docs/evaluation_results.md` | Team / Tia | Full DBSCAN vs. baseline evaluation results, metrics explained, and limitations. |
+| `docs/research_log.md` | Team | Research questions, options considered, decisions, and sources. |
+| `docs/contribution_log.md` | Team | Team member ownership of files and roles. |
+| `docs/Feature_Guide.pdf` | Team | Plain-language guide explaining how every feature of the app works. |
 | `src/__init__.py` | Messam | Marks `src/` as an importable Python package. |
 | `src/generate_synthetic_data.py` | Javoy | Optional synthetic dataset generator script. |
 | `src/data_pipeline.py` | Sherwin | CSV loader/validator and fixed-distance grid baseline grouper. |
